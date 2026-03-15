@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> CyberNet - Free Quota </title>
+    <style>
+        /* --- NEON & CYBERPUNK VARIABLES --- */
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff0a;
+            --neon-blue: #0066ff; /* Warna Email */
+            --bg-dark: #050505;
+            --bg-panel: rgba(20, 20, 30, 0.7);
+            --border-glow: 0 0 10px rgba(0, 243, 255, 0.5);
+            --text-main: #e0e0e0;
+            --text-glow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 2px solid var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+        }
+
+        .brand {
+            font-weight: 900;
+            font-size: 1.8rem;
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan);
+            animation: pulse-glow 2s infinite alternate;
+        }
+
+        /* --- MAIN CONTAINER --- */
+        main {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: white;
+            text-shadow: 2px 2px 0px var(--neon-pink);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--neon-cyan);
+            margin-bottom: 2.5rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            border-bottom: 1px dashed var(--neon-cyan);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        /* --- STEP 1: QUOTA SELECTION --- */
+        .quota-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .quota-card {
+            background: var(--bg-panel);
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 2rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
+        }
+
+        .quota-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px var(--neon-cyan), inset 0 0 10px var(--neon-cyan);
+        }
+
+        .quota-card.selected {
+            border: 1px solid var(--neon-pink);
+            background: rgba(188, 19, 254, 0.1);
+            box-shadow: 0 0 20px var(--neon-pink), inset 0 0 15px var(--neon-pink);
+            animation: lightning-flash 1s infinite alternate;
+        }
+
+        .quota-card.selected::after {
+            content: 'SYSTEM_LOCKED';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            color: var(--neon-pink);
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .quota-size {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: white;
+            display: block;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 5px white;
+        }
+
+        .quota-label {
+            font-size: 0.7rem;
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        /* --- STEP 2: PHONE FORM --- */
+        .form-section {
+            background: rgba(10, 10, 15, 0.9);
+            padding: 2rem;
+            border: 1px solid #333;
+            border-left: 4px solid var(--neon-cyan);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            margin-bottom: 2rem;
+            display: none; 
+            animation: slideIn 0.5s ease forwards;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 95% 100%, 0 100%);
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            border-bottom: 2px solid #333;
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .input-group input:focus {
+            border-bottom: 2px solid var(--neon-pink);
+            background: rgba(188, 19, 254, 0.1);
+            box-shadow: 0 10px 20px -10px rgba(188, 19, 254, 0.5);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: transparent;
+            color: var(--neon-cyan);
+            border: 2px solid var(--neon-cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--neon-cyan);
+            transition: all 0.4s;
+            z-index: -1;
+        }
+
+        .btn:hover {
+            color: black;
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+        .btn:hover::before {
+            left: 0;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Tombol EMAIL */
+        .btn-email {
+            border-color: var(--neon-blue);
+            color: var(--neon-blue);
+        }
+        
+        .btn-email::before {
+            background: var(--neon-blue);
+        }
+
+        .btn-email:hover {
+            box-shadow: 0 0 20px var(--neon-blue);
+            color: white;
+        }
+
+        /* --- STEP 3: LOADING & QR RESULT --- */
+        .loading-overlay {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 70px;
+            height: 70px;
+            border: 4px solid transparent;
+            border-top: 4px solid var(--neon-cyan);
+            border-right: 4px solid var(--neon-pink);
+            border-radius: 50%;
+            animation: spin-cyber 1s linear infinite;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+        .qr-section {
+            display: none;
+            text-align: center;
+            background: rgba(10, 10, 15, 0.95);
+            padding: 2rem 1rem;
+            border: 1px solid var(--neon-cyan);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.15);
+            animation: zoomIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: var(--neon-green);
+            color: black;
+            font-weight: 900;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            box-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .qr-container {
+            background: black;
+            padding: 10px;
+            border: 2px solid var(--neon-pink);
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            position: relative;
+            box-shadow: 0 0 20px rgba(188, 19, 254, 0.4);
+        }
+
+        .qr-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--neon-green);
+            box-shadow: 0 0 15px var(--neon-green);
+            animation: scan 2s infinite linear;
+            opacity: 0.8;
+        }
+
+        .qr-img {
+            width: 200px;
+            height: 200px;
+            display: block;
+            opacity: 0.9;
+        }
+
+        .instruction-box {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid #ffc107;
+            padding: 1rem;
+            text-align: left;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #ffc107;
+            box-shadow: 0 0 10px rgba(255, 193, 7, 0.1);
+        }
+
+        .instruction-box strong {
+            color: white;
+            text-transform: uppercase;
+        }
+
+        /* --- ANIMATIONS KEYFRAMES --- */
+        @keyframes spin-cyber {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse-glow {
+            0% { text-shadow: 0 0 10px var(--neon-cyan); }
+            100% { text-shadow: 0 0 20px var(--neon-cyan), 0 0 10px white; }
+        }
+
+        @keyframes lightning-flash {
+            0% { box-shadow: 0 0 20px var(--neon-pink); }
+            50% { box-shadow: 0 0 40px var(--neon-pink), 0 0 10px white; border-color: white; }
+            100% { box-shadow: 0 0 20px var(--neon-pink); }
+        }
+
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- TOAST NOTIFICATION --- */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid var(--neon-pink);
+            color: var(--neon-pink);
+            padding: 15px 30px;
+            border-radius: 0;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 100;
+            box-shadow: 0 0 15px var(--neon-pink);
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            bottom: 50px;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.7rem;
+            color: #555;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">CyberNet // FreeData</div>
+    </header>
+
+    <main>
+        <h1>Pilih Paket Data</h1>
+        <p class="subtitle">>> SYSTEM_READY // PLEASE_SELECT <<</p>
+
+        <!-- Step 1: Pilihan Kuota -->
+        <section id="quotaSelection" class="quota-grid">
+            <div class="quota-card" onclick="selectQuota(this, '1 GB')">
+                <span class="quota-size">1 GB</span>
+                <span class="quota-label">Daily</span>
+            </div>
+            <div class="quota-card" onclick="selectQuota(this, '2 GB')">
+                <span class="quota-size">2 GB</span>
+                <span class="quota-label">Daily</span>
+            </div>
+            <div class="quota-card" onclick="selectQuota(this, '3 GB')">
+                <span class="quota-size">3 GB</span>
+                <span class="quota-label">2 Days</span>
+            </div>
+            <div class="quota-card" onclick="selectQuota(this, '4 GB')">
+                <span class="quota-size">4 GB</span>
+                <span class="quota-label">3 Days</span>
+            </div>
+            <div class="quota-card" onclick="selectQuota(this, '5 GB')">
+                <span class="quota-size">5 GB</span>
+                <span class="quota-label">Weekly</span>
+            </div>
+        </section>
+
+        <!-- Step 2: Form Nomor HP -->
+        <section id="formSection" class="form-section">
+            <div class="input-group">
+                <label for="phoneNumber">>> INPUT_USER_NUMBER <<</label>
+                <input type="tel" id="phoneNumber" placeholder="08xxxxxxxxxx" maxlength="14">
+                <small style="color: #666; display: block; margin-top: 10px; font-size: 0.7rem;">*WAJIB AKTIF UNTUK VERIFIKASI</small>
+            </div>
+            <button class="btn" onclick="processClaim()">&gt;&gt; INITIATE_CLAIM &lt;&lt;</button>
+        </section>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-overlay">
+            <div class="spinner"></div>
+            <p style="color: var(--neon-cyan); letter-spacing: 2px;">PROCESSING_DATA...</p>
+            <p style="font-size: 0.7rem; color: #555; margin-top: 10px;">DO NOT TERMINATE</p>
+        </div>
+
+        <!-- Step 3: QR Code & Instruksi -->
+        <section id="qrSection" class="qr-section">
+            <div class="status-badge">ACCESS_GRANTED</div>
+            <h2 style="color: white; margin-bottom: 10px; letter-spacing: 1px;">VALIDATION_KEY</h2>
+            <p style="margin-bottom: 2rem; color: var(--neon-cyan);">PACKAGE: <strong id="selectedQuotaDisplay" style="color: white;">-</strong></p>
+            
+            <div class="qr-container">
+                <img src="" alt="QR Code" id="qrImage" class="qr-img">
+            </div>
+
+            <div class="instruction-box">
+                <strong>// INSTRUCTIONS //</strong>
+                <ol style="margin-left: 20px; margin-top: 10px; color: #eee;">
+                    <li>CAPTURE_SCREENSHOT (SS) OF QR.</li>
+                    <li>PRESS BUTTON BELOW TO OPEN EMAIL.</li>
+                    <li>ATTACH SCREENSHOT TO EMAIL BODY.</li>
+                    <li>SEND EMAIL TO SERVER.</li>
+                </ol>
+            </div>
+
+            <!-- Tombol EMAIL -->
+            <button class="btn btn-email" onclick="sendToEmail()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M20 4H4C2.9 4 2.01 4.9 2.01 6L2 18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4ZM20 8L12 13L4 8V6L12 11L20 6V8Z"/>
+                </svg>
+                KIRIM VIA EMAIL
+            </button>
+
+            <button class="btn" style="margin-top: 15px; border-color: #555; color: #888;" onclick="location.reload()">&lt; REBOOT_SYSTEM</button>
+        </section>
+
+    </main>
+
+    <footer>
+        // SYSTEM_ID: X99-ALPHA // END_OF_LINE
+    </footer>
+
+    <div id="toast" class="toast">SYSTEM_NOTIFICATION</div>
+
+    <script>
+        // EMAIL TUJUAN ANDA (Sudah Diisi)
+        const ADMIN_EMAIL = "cyberontap@gmail.com"; 
+
+        let selectedQuota = null;
+        let isProcessing = false;
+
+        function selectQuota(element, quotaName) {
+            if (isProcessing) return;
+
+            document.querySelectorAll('.quota-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            element.classList.add('selected');
+            selectedQuota = quotaName;
+
+            const formSection = document.getElementById('formSection');
+            formSection.classList.add('active');
+            
+            formSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function processClaim() {
+            if (isProcessing) return;
+
+            const phoneInput = document.getElementById('phoneNumber');
+            const phoneValue = phoneInput.value.trim();
+
+            if (!selectedQuota) {
+                showToast("ERROR: NO_PACKAGE_SELECTED");
+                return;
+            }
+
+            if (phoneValue === "" || phoneValue.length < 10 || !/^[0-9]+$/.test(phoneValue)) {
+                showToast("ERROR: INVALID_NUMBER");
+                phoneInput.focus();
+                return;
+            }
+
+            isProcessing = true;
+
+            document.getElementById('quotaSelection').style.display = 'none';
+            document.getElementById('formSection').style.display = 'none';
+
+            const loadingState = document.getElementById('loadingState');
+            loadingState.style.display = 'flex';
+
+            setTimeout(() => {
+                loadingState.style.display = 'none';
+                showResult(phoneValue);
+            }, 2500);
+        }
+
+        function showResult(phoneNumber) {
+            const qrSection = document.getElementById('qrSection');
+            const qrImage = document.getElementById('qrImage');
+            const selectedQuotaDisplay = document.getElementById('selectedQuotaDisplay');
+
+            selectedQuotaDisplay.textContent = selectedQuota;
+
+            const qrData = `KLAIM:${selectedQuota}|NO:${phoneNumber}|ID:${Date.now()}`;
+            const apiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrData)}`;
+            
+            qrImage.src = apiUrl;
+
+            qrSection.style.display = 'block';
+            qrSection.scrollIntoView({ behavior: 'smooth' });
+            
+            showToast("ACTION_REQUIRED: SCREENSHOT");
+        }
+
+        // --- FUNGSI EMAIL ---
+        function sendToEmail() {
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            
+            if (!phoneNumber || !selectedQuota) {
+                alert("Data tidak valid. Silakan ulangi.");
+                return;
+            }
+
+            const subject = `KLAIM KUOTA GRATIS - ${selectedQuota}`;
+            
+            // Gunakan \n untuk baris baru, nanti akan di-encode otomatis
+            const bodyText = `Halo Admin CyberNet,\n\nSaya ingin mengklaim kuota gratis ${selectedQuota}.\n\nNomor HP Saya: ${phoneNumber}\n\nBerikut saya lampirkan screenshot QR Code sebagai bukti validasi. Mohon segera diproses.\n\nTerima Kasih.`;
+
+            // Encode subject dan body agar URL valid
+            const mailtoLink = `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+            
+            // Membuka link di tab baru (lebih aman untuk mobile)
+            window.open(mailtoLink, '_blank');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        document.getElementById('phoneNumber').addEventListener('input', function (e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+</body>
+</html>
